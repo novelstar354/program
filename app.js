@@ -5387,78 +5387,108 @@ if (line === "break") {
    try / catch
 ========================= */
 
+
 if (line.startsWith("try")) {
 
     const tryBlock = getBlock(i + 1);
 
-    i = tryBlock.end;
-
     let catchBlock = null;
     let errorName = null;
+    let catchIndex = -1;
 
-    if (i + 1 < lines.length) {
+    // catchブロックを探す
+    if (tryBlock.end + 1 < lines.length) {
 
-        const next = lines[i + 1].trim();
+        const nextIndex = tryBlock.end + 1;
+        const next = lines[nextIndex].trim();
 
-        const match =
-            next.match(
-                /^catch(?:\((.*?)\))?\{$/
-            );
+        const match = next.match(
+            /^catch(?:\((.*?)\))?\{$/
+        );
 
         if (match) {
+            errorName = match[1] || null;
+            catchIndex = nextIndex;
 
-            errorName = match[1];
-
-            i++;
-
-            catchBlock =
-                getBlock(i + 1);
-
+            catchBlock = getBlock(
+                catchIndex + 1
+            );
         }
-
     }
 
     try {
 
+        // tryを実行
         await runSTar(
             tryBlock.block,
             vars,
-            lineNumber
+            lineNumber + 1
         );
 
-    }
-    catch (err) {
+    } catch (err) {
 
-        if (catchBlock) {
-
-            const localVars = {
-                ...vars
-            };
-
-            if (errorName) {
-                localVars[errorName] =
-                    err.message;
-            }
-
-            await runSTar(
-                catchBlock.block,
-                localVars,
-                lineNumber
-            );
-
-            i = catchBlock.end;
-
-        }
-        else {
-
+        // catchがなければエラーを上に渡す
+        if (!catchBlock) {
             throw err;
-
         }
 
+        // catch用の変数を作成
+        const localVars = {
+            ...vars
+        };
+
+        const errorMessage =
+            err?.error ??
+            err?.message ??
+            String(err);
+
+        let previousErrorValue;
+        let hadPreviousErrorValue = false;
+
+        if (errorName) {
+            hadPreviousErrorValue =
+                Object.prototype.hasOwnProperty.call(
+                    vars,
+                    errorName
+                );
+
+            previousErrorValue = vars[errorName];
+
+            localVars[errorName] = errorMessage;
+        }
+
+        // catchを実行
+        await runSTar(
+            catchBlock.block,
+            localVars,
+            baseLine + catchIndex + 1
+        );
+
+        // catch内の変数変更を反映
+        for (const key of Object.keys(localVars)) {
+            if (key !== errorName) {
+                vars[key] = localVars[key];
+            }
+        }
+
+        // エラー変数を元に戻す
+        if (errorName) {
+            if (hadPreviousErrorValue) {
+                vars[errorName] = previousErrorValue;
+            } else {
+                delete vars[errorName];
+            }
+        }
     }
+
+    // 成功時も失敗時もcatchの後まで読み飛ばす
+    i = catchBlock
+        ? catchBlock.end
+        : tryBlock.end;
 
     continue;
 }
+
         /* =========================
    background
 ========================= */
