@@ -1614,3 +1614,142 @@ body.light .searchOptions {
     color:#00e5ff;
 
 }
+
+/* =====================================================
+   STar IDE - PREMIUM BUTTON DESIGN
+===================================================== */
+
+/* 共通ボタン */
+button {
+    position: relative;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 10px;
+
+    padding: 9px 16px;
+
+    color: #eaf8ff;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(30, 64, 100, 0.95),
+            rgba(15, 35, 65, 0.98)
+        );
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease,
+        filter 0.2s ease;
+}
+
+/* ホバー */
+button:hover:not(:disabled) {
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #087eae,
+            #1557c0
+        );
+
+    border-color: #38bdf8;
+
+    box-shadow:
+        0 0 8px rgba(56, 189, 248, 0.45),
+        0 0 22px rgba(56, 189, 248, 0.2);
+
+    transform: translateY(-2px);
+}
+
+/* クリック */
+button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+
+    box-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* キーボード操作時 */
+button:focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 3px;
+}
+
+/* 無効状態 */
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+    transform: none;
+    box-shadow: none;
+}
+
+/* 上部ツールバー */
+.toolbar button {
+    min-height: 36px;
+    padding: 8px 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #0284c7,
+            #1d4ed8
+        );
+
+    border: 1px solid rgba(125, 211, 252, 0.5);
+
+    box-shadow:
+        0 3px 12px rgba(2, 132, 199, 0.2);
+}
+
+.toolbar button:hover:not(:disabled) {
+    background:
+        linear-gradient(
+            135deg,
+            #0ea5e9,
+            #2563eb
+        );
+
+    box-shadow:
+        0 0 12px rgba(56, 189, 248, 0.65),
+        0 0 25px rgba(37, 99, 235, 0.25);
+}
+
+/* 小さい操作ボタン */
+button.small,
+.small-button {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+/* モバイル */
+@media (max-width: 700px) {
+    button {
+        min-height: 38px;
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .toolbar {
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .toolbar button {
+        padding: 8px 10px;
+    }
+}
